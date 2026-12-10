@@ -39,7 +39,7 @@ Related to #
 - [ ] Added/updated unit tests
 - [ ] All existing tests pass (`dotnet test`)
 - [ ] Code coverage maintained or improved
-- [ ] Tests pass on all target frameworks (netstandard2.0, netstandard2.1, net8.0, net10.0)
+- [ ] Tests pass on all target frameworks (netstandard2.0, netstandard2.1, net10.0)
 
 ### Manual Testing
 

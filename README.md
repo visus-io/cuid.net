@@ -46,9 +46,9 @@ A command-line tool, [cuidgen](https://github.com/visus-io/cuidgen/), is also av
 - **URL-safe format**: The library uses base-36 encoding (0-9, a-z). The identifiers are clean and readable.
 - **Configurable length**: CUIDv2 supports lengths from 4 to 32 characters. The default length is 24 characters.
 - **Type safety**: The identifiers are immutable structures. They have full type safety and equality support.
-- **Framework support**: The library targets .NET Standard 2.0, .NET Standard 2.1, .NET 8.0, and .NET 10.0.
+- **Framework support**: The library targets .NET Standard 2.0, .NET Standard 2.1, and .NET 10.0.
 - **Serialization**: The library has built-in JSON and XML serialization support for CUIDv1.
-- **Trimming support**: The library supports trimming on .NET 8 and later.
+- **Trimming support**: The library supports trimming on .NET 10 and later.
 - **Compiler warnings**: Use of CUIDv1 emits diagnostic `VISLIB0001`. This warning tells you to migrate to CUIDv2.
 
 ## Installation
@@ -117,7 +117,7 @@ Console.WriteLine(legacyId); // cmjj07yka00016337xrs9mj24
 
 ### CUIDv2 Features
 
-- **Cryptographically strong**: `Cuid2` uses SHA-3 512-bit hashing. On .NET 8.0 and later, the library uses the runtime's native SHA-3 implementation when the OS and hardware support it. Otherwise, the library falls back to BouncyCastle.
+- **Cryptographically strong**: `Cuid2` uses SHA-3 512-bit hashing. On .NET 10.0 and later, the library uses the runtime's native SHA-3 implementation when the OS and hardware support it. Otherwise, the library falls back to BouncyCastle.
 - **No information disclosure**: You cannot derive when or where the library created the identifier.
 - **Variable length**: `Cuid2` supports identifiers from 4 to 32 characters. The default length is 24 characters.
 - **Not sortable**: `Cuid2` does not implement `IComparable`. This design improves security.
@@ -449,13 +449,13 @@ cuid.net targets multiple frameworks for broad compatibility:
 | Target Framework | Version                          |
 |-------------------|-----------------------------------|
 | .NET Standard      | 2.0, 2.1                          |
-| .NET                | 8.0, 10.0                         |
+| .NET                | 10.0                              |
 | .NET Framework      | 4.6.1 and later (through .NET Standard 2.0) |
 
 > [!NOTE]
 > .NET Framework 4.6.1 is the minimum supported version. For best .NET Standard 2.0 compatibility, use .NET Framework 4.7.2 or later.
 
-The test suite targets .NET Framework 4.8, .NET 8.0, and .NET 10.0. All three targets run in CI.
+The test suite targets .NET Framework 4.8 and .NET 10.0. Both targets run in CI.
 
 ### Platform-Specific Features
 
@@ -465,7 +465,7 @@ The test suite targets .NET Framework 4.8, .NET 8.0, and .NET 10.0. All three ta
 - The library uses conditional compilation for framework-specific APIs.
 
 **Trimming support:**
-- The library sets `IsTrimmable` to `true` on the .NET 8.0 and .NET 10.0 targets.
+- The library sets `IsTrimmable` to `true` on the .NET 10.0 target.
 - Trimming reduces the deployment size of self-contained applications.
 
 See [Installation → Dependencies](#installation) for the full dependency list.
