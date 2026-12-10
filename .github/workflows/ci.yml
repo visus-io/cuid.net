@@ -54,6 +54,10 @@ jobs:
         shell: powershell
         run: dotnet tool update dotnet-sonarscanner --tool-path .\.sonar\scanner
 
+      - name: Install dotnet-coverage tool
+        if: github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
+        run: dotnet tool update dotnet-coverage --global
+
       - name: Begin SonarCloud analysis
         if: github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
         shell: powershell
@@ -63,7 +67,7 @@ jobs:
             /o:"visus" `
             /d:sonar.token="$env:SONAR_TOKEN" `
             /d:sonar.host.url="https://sonarcloud.io" `
-            /d:sonar.cs.vscoveragexml.reportsPaths="**/TestResults/**/*.xml" `
+            /d:sonar.cs.vscoveragexml.reportsPaths="coverage.xml" `
             /d:sonar.cs.vstest.reportsPaths="**/TestResults/**/*.trx"
 
       - name: Build
@@ -76,6 +80,14 @@ jobs:
             --coverage `
             --coverage-output-format xml `
             --report-trx
+
+      - name: Merge coverage reports
+        if: github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
+        shell: powershell
+        run: |
+          dotnet-coverage merge "**/TestResults/*.xml" `
+            --output coverage.xml `
+            --output-format xml
 
       - name: Upload test results
         if: always()
