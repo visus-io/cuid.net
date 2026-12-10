@@ -8,8 +8,8 @@ This document follows the ASD-STE100 (Simplified Technical English) style: short
 ## Language and Runtime
 
 - Language version is C# 14 (`LangVersion` in `Directory.Build.props`).
-- The library targets `netstandard2.0`, `netstandard2.1`, `net8.0`, and `net10.0`.
-- The test project targets `net48`, `net8.0`, and `net10.0`. All three must pass.
+- The library targets `netstandard2.0`, `netstandard2.1`, and `net10.0`.
+- The test project targets `net48` and `net10.0`. Both must pass.
 
 ## Code Style
 
@@ -39,8 +39,8 @@ Follow `.editorconfig` exactly. Key rules:
 
 ## Multi-Targeting
 
-- Wrap APIs unavailable on netstandard in `#if NETSTANDARD` or `#if NET8_0_OR_GREATER`.
-- `Microsoft.Bcl.HashCode` and `PolySharp` exist for the netstandard targets only. Do not reference them from `net8.0`/`net10.0` code paths.
+- Wrap APIs unavailable on netstandard in `#if NETSTANDARD` or `#if NET10_0_OR_GREATER`.
+- `Microsoft.Bcl.HashCode` and `PolySharp` exist for the netstandard targets only. Do not reference them from the `net10.0` code path.
 
 ## Testing
 

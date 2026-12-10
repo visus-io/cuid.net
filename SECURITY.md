@@ -286,7 +286,7 @@ We actively monitor these dependencies for security updates and will release pat
 
 ## Security Considerations by Target Framework
 
-### .NET 8.0+ and .NET 10.0
+### .NET 10.0
 - Full support for all security features
 - Native `System.Security.Cryptography` implementations
 - Optimized `Span<T>` operations for memory safety

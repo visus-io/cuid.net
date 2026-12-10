@@ -53,7 +53,7 @@ The constructor runs these steps in order:
 
 `ComputeValue()` selects one of two hash paths on every call:
 
-- **Native** (`net8.0`/`net10.0` when `SHA3_512.IsSupported`):
+- **Native** (`net10.0` when `SHA3_512.IsSupported`):
   `ComputeValueNative()` uses one `[ThreadStatic] IncrementalHash` per
   thread. It never disposes the instance. `IncrementalHash` holds its native
   digest context in a `SafeHandle` (for example `SafeEvpMdCtxHandle` on
@@ -61,9 +61,9 @@ The constructor runs these steps in order:
   thread-static reference becomes unreachable, so the cache does not leak.
   `TryGetHashAndReset` clears the state after each hash. `stackalloc`
   provides the 16-byte timestamp/counter block and the output buffer.
-- **Fallback** (all netstandard targets, and `net8.0`/`net10.0` without
+- **Fallback** (all netstandard targets, and `net10.0` without
   native SHA3-512): `ComputeValueFallback()` uses one `[ThreadStatic]
-  Sha3Digest` (BouncyCastle) per thread. `net8.0`/`net10.0` use the
+  Sha3Digest` (BouncyCastle) per thread. `net10.0` uses the
   `Span<byte>` overloads. netstandard uses the array-based
   `BlockUpdate`/`DoFinal` overloads.
 
@@ -146,7 +146,7 @@ process ID is cached in a static readonly field.
 
 ## Multi-Targeting
 
-`net8.0` and `net10.0` set `IsTrimmable`. The library guards
+`net10.0` sets `IsTrimmable`. The library guards
 `DateTimeOffset.UnixEpoch`, `string.Create`, and `Convert.ToHexString` with
 `#if NETSTANDARD` or `#if NETSTANDARD2_0`, with a manual or array-based
 fallback.

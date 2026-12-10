@@ -120,7 +120,7 @@ dotnet build
 dotnet build -c Release
 
 # Build for specific framework
-dotnet build --framework net8.0
+dotnet build --framework net10.0
 ```
 
 ### Running Tests
@@ -130,7 +130,7 @@ dotnet build --framework net8.0
 dotnet test
 
 # Run tests for specific framework
-dotnet test --framework net8.0
+dotnet test --framework net48
 dotnet test --framework net10.0
 
 # Run tests with detailed output
@@ -148,7 +148,7 @@ dotnet test -c Release \
 - Tests use **TUnit** as the test framework
 - API surface tests use **Verify.TUnit** for snapshot testing
 - If you make intentional API changes, you may need to regenerate snapshots
-- Tests must pass for all target frameworks: `net48`, `net8.0`, `net10.0`
+- Tests must pass for all target frameworks: `net48`, `net10.0`
 
 ### Code Quality Checks
 
@@ -187,7 +187,6 @@ Before submitting your changes:
 This project targets multiple frameworks:
 - `netstandard2.0`
 - `netstandard2.1`
-- `net8.0`
 - `net10.0`
 
 When contributing:
