@@ -1,17 +1,18 @@
 <Solution>
   <Folder Name="/.github/">
-    <File Path=".github\copilot-instructions.md" />
-    <File Path=".github\PULL_REQUEST_TEMPLATE.md" />
+    <File Path=".github/copilot-instructions.md" />
+    <File Path=".github/PULL_REQUEST_TEMPLATE.md" />
   </Folder>
   <Folder Name="/.github/ISSUE_TEMPLATE/">
-    <File Path=".github\ISSUE_TEMPLATE\bug_report.yml" />
-    <File Path=".github\ISSUE_TEMPLATE\config.yml" />
-    <File Path=".github\ISSUE_TEMPLATE\documentation.yml" />
-    <File Path=".github\ISSUE_TEMPLATE\feature_request.yml" />
+    <File Path=".github/ISSUE_TEMPLATE/bug_report.yml" />
+    <File Path=".github/ISSUE_TEMPLATE/config.yml" />
+    <File Path=".github/ISSUE_TEMPLATE/documentation.yml" />
+    <File Path=".github/ISSUE_TEMPLATE/feature_request.yml" />
   </Folder>
   <Folder Name="/.github/workflows/">
     <File Path=".github/workflows/ci.yml" />
     <File Path=".github/workflows/release.yml" />
+    <File Path=".github/workflows/lint_pullrequest.yml" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
