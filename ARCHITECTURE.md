@@ -163,6 +163,11 @@ Tests live in `tests/cuid.net.tests/`.
 - `ApiTests.cs` compares the public API surface against
   `ApiTests.PublicApi_HasNoBreakingChanges_Async.verified.txt`. This is the
   guard against accidental breaking changes.
+- `FingerprintTests.cs` covers the system-name fallbacks through the
+  internal `Fingerprint.GetSystemName(Func<string>)` seam. The seam
+  replaces `Environment.MachineName` with an empty or throwing provider.
+- `ComputeValueNative()` runs only where `SHA3_512.IsSupported` is true
+  (for example on the Windows CI runner). It shows as uncovered on macOS.
 
 ---
 
