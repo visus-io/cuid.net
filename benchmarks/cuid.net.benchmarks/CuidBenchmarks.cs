@@ -3,9 +3,11 @@
 
 namespace Visus.Cuid.Benchmarks;
 
+using System.Diagnostics.CodeAnalysis;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
 
+[ExcludeFromCodeCoverage]
 [MemoryDiagnoser]
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 [CategoriesColumn]
