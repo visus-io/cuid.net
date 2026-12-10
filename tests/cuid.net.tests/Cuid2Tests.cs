@@ -84,6 +84,46 @@ internal sealed class Cuid2Tests
 
     [Test]
     [Property("Category", "Equality")]
+    public void Equals_WithEqualButDistinctArrays_ShouldReturnTrue()
+    {
+        byte[] fingerprint = [1, 2, 3, 4,];
+        byte[] random = [5, 6, 7, 8,];
+
+        Cuid2 cuid1 = new(1, 2, fingerprint, 'a', random, s_defaultCuid2Length);
+        Cuid2 cuid2 = new(1, 2, (byte[])fingerprint.Clone(), 'a', (byte[])random.Clone(), s_defaultCuid2Length);
+
+        cuid1.Equals(cuid2).Should().BeTrue();
+        ( cuid1 == cuid2 ).Should().BeTrue();
+        cuid1.GetHashCode().Should().Be(cuid2.GetHashCode());
+    }
+
+    [Test]
+    [Property("Category", "Equality")]
+    public void Equals_WithDifferentRandomBytes_ShouldReturnFalse()
+    {
+        byte[] fingerprint = [1, 2, 3, 4,];
+
+        Cuid2 cuid1 = new(1, 2, fingerprint, 'a', [5, 6, 7, 8,], s_defaultCuid2Length);
+        Cuid2 cuid2 = new(1, 2, fingerprint, 'a', [5, 6, 7, 9,], s_defaultCuid2Length);
+
+        cuid1.Equals(cuid2).Should().BeFalse();
+        ( cuid1 != cuid2 ).Should().BeTrue();
+    }
+
+    [Test]
+    [Property("Category", "Equality")]
+    public void Equals_WithDifferentFingerprint_ShouldReturnFalse()
+    {
+        byte[] random = [5, 6, 7, 8,];
+
+        Cuid2 cuid1 = new(1, 2, [1, 2, 3, 4,], 'a', random, s_defaultCuid2Length);
+        Cuid2 cuid2 = new(1, 2, [1, 2, 3, 5,], 'a', random, s_defaultCuid2Length);
+
+        cuid1.Equals(cuid2).Should().BeFalse();
+    }
+
+    [Test]
+    [Property("Category", "Equality")]
     public void Equals_WithNull_ShouldReturnFalse()
     {
         Cuid2 cuid = new();

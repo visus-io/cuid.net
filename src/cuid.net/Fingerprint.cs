@@ -5,6 +5,7 @@ using System.Collections;
 using System.Globalization;
 using System.Text;
 using Abstractions;
+using CommunityToolkit.Diagnostics;
 using Extensions;
 #if NETSTANDARD
 using System.Diagnostics;
@@ -93,7 +94,7 @@ internal static class Fingerprint
         return Encoding.UTF8.GetBytes(result);
     }
 
-    private static string GenerateSystemName()
+    internal static string GenerateSystemName()
     {
         byte[] bytes = Utils.GenerateRandom(32);
 
@@ -111,13 +112,16 @@ internal static class Fingerprint
                    : hostname;
     }
 
-    private static string GetSystemName()
+    internal static string GetSystemName(Func<string> machineNameProvider)
     {
+        Guard.IsNotNull(machineNameProvider);
+
         string machineName;
         try
         {
-            machineName = !string.IsNullOrWhiteSpace(Environment.MachineName)
-                              ? Environment.MachineName
+            string providedName = machineNameProvider();
+            machineName = !string.IsNullOrWhiteSpace(providedName)
+                              ? providedName
                               : GenerateSystemName();
         }
         catch ( InvalidOperationException )
@@ -126,5 +130,10 @@ internal static class Fingerprint
         }
 
         return machineName;
+    }
+
+    private static string GetSystemName()
+    {
+        return GetSystemName(static () => Environment.MachineName);
     }
 }

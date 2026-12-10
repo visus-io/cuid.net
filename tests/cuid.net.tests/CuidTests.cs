@@ -6,6 +6,7 @@ namespace Visus.Cuid.Tests;
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Xml;
+using System.Xml.Linq;
 using System.Xml.Serialization;
 using AwesomeAssertions;
 
@@ -48,6 +49,55 @@ internal sealed class CuidTests
 
         // Different CUIDs should return non-zero
         cuid1.CompareTo(cuid3).Should().NotBe(0);
+    }
+
+    [Test]
+    [Property("Category", "Comparison")]
+    public void ComparisonOperators_ShouldWorkCorrectly()
+    {
+        // Same timestamp, fingerprint and random blocks; counter block 0001 vs 0002.
+        Cuid lower = new("clbvi4441000107ld63liebkf");
+        Cuid higher = new("clbvi4441000207ld63liebkf");
+        Cuid lowerCopy = new("clbvi4441000107ld63liebkf");
+
+        ( lower < higher ).Should().BeTrue();
+        ( lower <= higher ).Should().BeTrue();
+        ( higher > lower ).Should().BeTrue();
+        ( higher >= lower ).Should().BeTrue();
+
+        ( lower > higher ).Should().BeFalse();
+        ( lower >= higher ).Should().BeFalse();
+        ( higher < lower ).Should().BeFalse();
+        ( higher <= lower ).Should().BeFalse();
+
+        ( lower <= lowerCopy ).Should().BeTrue();
+        ( lower >= lowerCopy ).Should().BeTrue();
+        ( lower < lowerCopy ).Should().BeFalse();
+        ( lower > lowerCopy ).Should().BeFalse();
+    }
+
+    [Test]
+    [Property("Category", "Comparison")]
+    public void CompareTo_WithBoxedCuid_ShouldMatchTypedCompareTo()
+    {
+        Cuid lower = new("clbvi4441000107ld63liebkf");
+        Cuid higher = new("clbvi4441000207ld63liebkf");
+
+        lower.CompareTo((object)higher).Should().Be(lower.CompareTo(higher)).And.BeNegative();
+        higher.CompareTo((object)lower).Should().Be(higher.CompareTo(lower)).And.BePositive();
+        lower.CompareTo((object)lower).Should().Be(0);
+    }
+
+    [Test]
+    [Property("Category", "Comparison")]
+    public void CompareTo_WithSameCounterAndRandom_ShouldCompareTimestamp()
+    {
+        // Same counter, fingerprint and random blocks; timestamp block differs.
+        Cuid earlier = new("clbvi4440000007ld63liebkf");
+        Cuid later = new("clbvi4441000007ld63liebkf");
+
+        earlier.CompareTo(later).Should().BeNegative();
+        later.CompareTo(earlier).Should().BePositive();
     }
 
     [Test]
@@ -243,6 +293,15 @@ internal sealed class CuidTests
         Cuid cuid = JsonSerializer.Deserialize<Cuid>(json);
 
         cuid.Should().Be(Cuid.Empty);
+    }
+
+    [Test]
+    [Property("Category", "Serialization")]
+    public void JsonSerialize_Empty_ShouldWriteNull()
+    {
+        string json = JsonSerializer.Serialize(Cuid.Empty);
+
+        json.Should().Be("null");
     }
 
     [Test]
@@ -508,6 +567,37 @@ internal sealed class CuidTests
         // ReSharper disable once AccessToDisposedClosure
         Action act = () => serializer.Deserialize(xr);
         act.Should().Throw<InvalidOperationException>();
+    }
+
+    [Test]
+    [Property("Category", "Format")]
+    public void ToString_DefaultStruct_ShouldReturnEmptyString()
+    {
+        Cuid cuid = default;
+
+        cuid.ToString().Should().BeEmpty();
+    }
+
+    [Test]
+    [Property("Category", "Serialization")]
+    public void XmlSerialize_Empty_ShouldWriteNoValue()
+    {
+        XmlSerializer serializer = new(typeof(Cuid));
+
+        string xml;
+        using ( StringWriter sw = new() )
+        {
+            using XmlWriter xw = XmlWriter.Create(sw);
+            serializer.Serialize(xw, Cuid.Empty);
+            xw.Flush();
+            xml = sw.ToString();
+        }
+
+        XElement root = XDocument.Parse(xml).Root;
+
+        root.Should().NotBeNull();
+        root!.Name.LocalName.Should().Be("cuid");
+        root.Value.Should().BeEmpty();
     }
 
     [Test]

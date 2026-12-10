@@ -397,7 +397,7 @@ public readonly struct Cuid : IComparable, IComparable<Cuid>, IEquatable<Cuid>, 
 
     [SuppressMessage("ReSharper", "InconsistentNaming")]
     [StructLayout(LayoutKind.Sequential)]
-    private struct CuidResult : IEquatable<CuidResult>
+    private struct CuidResult
     {
         internal ulong _counter;
 
@@ -408,35 +408,6 @@ public readonly struct Cuid : IComparable, IComparable<Cuid>, IEquatable<Cuid>, 
         internal long _timestamp;
 
         internal string _value;
-
-        public static bool operator ==(CuidResult left, CuidResult right)
-        {
-            return left.Equals(right);
-        }
-
-        public static bool operator !=(CuidResult left, CuidResult right)
-        {
-            return !left.Equals(right);
-        }
-
-        public readonly bool Equals(CuidResult other)
-        {
-            return _counter == other._counter
-                && _fingerprint.Equals(other._fingerprint)
-                && _random == other._random
-                && _timestamp == other._timestamp
-                && string.Equals(_value, other._value, StringComparison.Ordinal);
-        }
-
-        public override readonly bool Equals(object obj)
-        {
-            return obj is CuidResult other && Equals(other);
-        }
-
-        public override readonly int GetHashCode()
-        {
-            return HashCode.Combine(_counter, _fingerprint, _random, _timestamp, _value);
-        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Cuid ToCuid()
@@ -460,11 +431,6 @@ public readonly struct Cuid : IComparable, IComparable<Cuid>, IEquatable<Cuid>, 
 
         private readonly string ComputeValue()
         {
-            if ( _fingerprint == null )
-            {
-                return string.Empty;
-            }
-
 #if NETSTANDARD2_0
             char[] buffer = new char[s_valueLength];
             Span<char> dest = buffer;
