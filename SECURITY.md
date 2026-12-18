@@ -6,9 +6,9 @@ We actively support the following versions with security updates:
 
 | Version | Supported          | Notes                               |
 |---------|--------------------|-------------------------------------|
-| 7.x     | :white_check_mark: | Current version, CUIDv2 recommended |
-| 6.x     | :white_check_mark: | Security patches only               |
-| < 6.0   | :x:                | No longer supported                 |
+| 8.x     | :white_check_mark: | Current version, CUIDv2 recommended |
+| 7.x     | :white_check_mark: | Security patches only               |
+| < 7.0   | :x:                | No longer supported                 |
 
 ## Known Security Issues
 
@@ -197,7 +197,9 @@ CUIDs should **not** be used for:
 
 ### Cuid2 Cryptographic Implementation
 
-- **Hash Algorithm**: SHA-3 512-bit (Keccak) via BouncyCastle (NIST FIPS-202 compliant)
+- **Hash Algorithm**: SHA-3 512-bit (NIST FIPS-202)
+  - `net10.0`: the platform's native implementation (`IncrementalHash` with `HashAlgorithmName.SHA3_512`) when `SHA3_512.IsSupported` is `true`
+  - All other cases (netstandard targets, or `net10.0` without native SHA-3): BouncyCastle `Sha3Digest`
 - **Random Number Generator**: `System.Security.Cryptography.RandomNumberGenerator` (CSPRNG)
 - **Entropy Sources**:
   - High-resolution timestamp (100-nanosecond ticks)
@@ -211,15 +213,15 @@ CUIDs should **not** be used for:
 ### Cuid (Legacy/Deprecated)
 
 - **Hash Algorithm**: None (Base-36 encoding only)
-- **Random Number Generator**: Non-cryptographic (timestamp + counter + basic random)
-- **Known Vulnerabilities**: Predictable, timing attacks, insufficient entropy
+- **Random Number Generator**: `RandomNumberGenerator` (CSPRNG), but only 8 base-36 characters of random data
+- **Known Vulnerabilities**: Predictable structure (timestamp + counter + fingerprint), leaks creation time, insufficient entropy
 - **Status**: Deprecated, do not use for new applications
 
 ### Fingerprinting
 
 The library incorporates system fingerprinting to reduce collision probability across distributed systems:
 
-- **Version 1 (Legacy)**: Hostname + Process ID
+- **Version 1 (Legacy)**: Hostname checksum + Process ID
 - **Version 2 (Default)**: Hostname + Process ID + Environment Variables
 
 Fingerprinting does not provide cryptographic security but aids in uniqueness across distributed deployments.
@@ -266,10 +268,14 @@ We welcome security research on this library. When testing, consider:
 
 This library depends on the following cryptographic components:
 
-- **BouncyCastle.Cryptography** (≥2.5.0)
-  - Provides SHA-3 512-bit (Keccak) implementation
+- **BouncyCastle.Cryptography** (≥2.7.0)
+  - Provides the SHA-3 512-bit implementation on netstandard targets, and on `net10.0` when the platform has no native SHA-3
   - NIST FIPS-202 compliant
   - Regularly updated and maintained
+
+- **System.Security.Cryptography.SHA3_512 / IncrementalHash** (.NET BCL, `net10.0` only)
+  - Native SHA-3 512-bit, used when `SHA3_512.IsSupported` is `true`
+  - Backed by the operating system's cryptography provider
 
 - **System.Security.Cryptography.RandomNumberGenerator** (.NET BCL)
   - Cryptographically secure random number generator
@@ -279,7 +285,7 @@ We actively monitor these dependencies for security updates and will release pat
 
 ### Dependency Security Monitoring
 
-- BouncyCastle releases are monitored via GitHub Dependabot
+- Dependency releases (including BouncyCastle) are monitored via Renovate
 - CVE databases are checked regularly
 - NuGet package vulnerability scanning is enabled
 - Critical dependency updates are released within 7 days
@@ -288,7 +294,7 @@ We actively monitor these dependencies for security updates and will release pat
 
 ### .NET 10.0
 - Full support for all security features
-- Native `System.Security.Cryptography` implementations
+- Native SHA-3 512 via `System.Security.Cryptography` when the platform supports it; BouncyCastle otherwise
 - Optimized `Span<T>` operations for memory safety
 - Trimming support (IsTrimmable=true) for reduced attack surface
 
@@ -300,14 +306,14 @@ We actively monitor these dependencies for security updates and will release pat
 ### .NET Standard 2.0
 - Uses BouncyCastle for SHA-3
 - Additional dependencies: `Microsoft.Bcl.HashCode`, `System.Text.Json`
-- Limited `Span<T>` support (polyfills used where needed)
+- Limited `Span<T>` support (PolySharp polyfills, compile-time only, not shipped as a runtime dependency)
 - Compatible with .NET Framework 4.6.1+
 
 ### Platform Security Notes
 
 - **Windows**: Uses CNG (Cryptography Next Generation) for RNG
 - **Linux/macOS**: Uses OpenSSL/dev/urandom for RNG
-- **All Platforms**: SHA-3 via BouncyCastle (consistent implementation)
+- **SHA-3**: Native on `net10.0` where the OS provider supports SHA-3 (for example, recent Windows and Linux with OpenSSL 1.1.1+). Elsewhere, including macOS and all netstandard targets, BouncyCastle is used. Both produce identical FIPS-202 output.
 
 ## Past Security Advisories
 
@@ -333,5 +339,5 @@ When advisories are published, they will be available at:
 
 ---
 
-**Last updated:** 2026-01-10
-**Policy version:** 2.0
+**Last updated:** 2026-12-18
+**Policy version:** 2.1
